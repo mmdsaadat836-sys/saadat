@@ -1,0 +1,9 @@
+{
+  "name": "aiwebpilot-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check worker.mjs && node check.mjs",
+    "deploy": "npm test && npx --yes wrangler@4.177.0 deploy --keep-vars"
+  }
+}
