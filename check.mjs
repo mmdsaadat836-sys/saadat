@@ -1,6 +1,6 @@
 import bot from './worker.mjs';
 import assert from 'node:assert/strict';
-const env={BOT_TOKEN:'test',DB:{prepare:()=>({bind:()=>({first:async()=>({uid:123})})})}};
+const env={BOT_TOKEN:'test',DB:{prepare:()=>({bind:()=>({ run:async()=>({}),first:async()=>({uid:123})})})}};
 const page=await(await bot.fetch(new Request('https://example.org/'),env)).text();
 for (const item of ['brandChoices()', 'نام فایل PDF', 'شماره','تصویر محصول','مشخصات','fileName(customName)']) assert(page.includes(item),item);
 let sent=0;
