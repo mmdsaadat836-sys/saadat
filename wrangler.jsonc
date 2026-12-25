@@ -1,0 +1,13 @@
+{
+  "name": "aiwebpilot-bot",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-25",
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aiwebpilot-data",
+      "database_id": "9bd7de0c-9d8e-4d12-9497-fa90b1b577b3"
+    }
+  ]
+}
