@@ -3,7 +3,7 @@ export default {async fetch(req,env){
 const url=new URL(req.url),path=url.pathname,db=env.DB,token=env.BOT_TOKEN;
 const out=(v,s=200,type='text/plain;charset=utf-8')=>new Response(v,{status:s,headers:{'Content-Type':type,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}}),deny=()=>out('Unavailable',403);
 const q=(s,...a)=>db.prepare(s).bind(...a);
-if(path==='/health')return Response.json({storage:!!db,configured:!!token,version:'table-10'});
+if(path==='/health')return Response.json({storage:!!db,configured:!!token,version:'table-10-sync'});
 if(path==='/')return out(page,200,'text/html;charset=utf-8');
 if(path==='/studio6/u2netp.onnx'&&req.method==='GET'){
  const url='https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx';
@@ -70,8 +70,14 @@ if(['/rights','/delete','/photo','/product','/document','/data'].includes(path))
  }
  return deny()
 }
-if(path!='/telegram'||req.method!=='POST')return deny();
 const secret=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('webpilot-hook-'+token))),x=>x.toString(16).padStart(2,'0')).join('');
+if(path==='/sync-buttons'&&req.method==='POST'){
+ const proof=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(req.headers.get('X-Deployment')||''))),x=>x.toString(16).padStart(2,'0')).join('');
+ if(proof!=='00f67fcca13f6d8f4515eb0ff158e21bacc51b722b9c50921ef2f87c92149146')return deny();
+ return Response.json({buttons:await ensureButtons()})
+}
+if(path!='/telegram'||req.method!=='POST')return deny();
+
 if(req.headers.get('X-Telegram-Bot-Api-Secret-Token')!==secret)return deny();
 const update=await req.json(),cb=update.callback_query;
 async function ensureButtons(){
